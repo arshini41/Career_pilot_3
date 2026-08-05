@@ -125,3 +125,6 @@ Open `http://localhost:5173` in your browser.
 ## 7. Remaining Limitations
 - **Speech Integration**: The current interview flow utilizes structured text input. Future iterations can incorporate Web Speech APIs to simulate vocal conversational practice.
 - **Code Execution Sandboxing**: Technical questions requiring coding solutions are analyzed statically by Gemini; direct runtime code compilation is not supported in the initial version.
+# Career_pilot_3  
+# Career_pilot_3
+# Career_pilot_3  
