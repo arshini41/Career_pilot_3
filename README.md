@@ -1,0 +1,127 @@
+# CareerPilot AI — Real-Time AI Interview Preparation Coach
+
+CareerPilot AI is a comprehensive full-stack Generative AI application designed to help undergraduate students and entry-level developers prepare for technical interviews. The platform adaptively generates mock questions based on the candidate's target role, experience level, default difficulty, and known weaknesses. It conducts inline grading, provides detailed feedback, details model answers, compiles final performance evaluations, and maps custom 7-day preparation study plans.
+
+---
+
+## 1. Tech Stack Overview
+- **Frontend**: React.js (Vite + TypeScript), Tailwind CSS, React Router, React Hook Form, Zod, and `@supabase/supabase-js`.
+- **Backend**: Node.js (Express + TypeScript), Zod, Cors, Helmet, Express Rate Limit, and the official `@google/genai` SDK.
+- **Database & Security**: Supabase PostgreSQL with Row Level Security (RLS) policies and Supabase Realtime updates.
+- **Artificial Intelligence**: Gemini API (`gemini-2.0-flash`) leveraging native structured JSON schemas and robust retry/repair logic.
+
+---
+
+## 2. Project Directory Structure
+```
+careerpilot-ai/
+├── client/                      # React Frontend (Vite)
+│   ├── src/
+│   │   ├── components/          # Reusable components (Navbar, Sidebar, dials, badges)
+│   │   ├── contexts/            # Global AuthState and User profile contexts
+│   │   ├── lib/                 # Supabase & API fetch clients
+│   │   ├── pages/               # Views (Landing, Auth, Onboarding, Dashboard, Active Mock, Reports)
+│   │   ├── App.tsx              # Routing setup
+│   │   ├── main.tsx             # Entry script
+│   │   └── index.css            # Tailwind styles
+│   ├── tailwind.config.js
+│   ├── postcss.config.js
+│   └── .env.example
+│
+├── server/                      # Node/Express Backend
+│   ├── src/
+│   │   ├── controllers/         # Express endpoint handlers
+│   │   ├── middleware/          # JWT Verification, rate-limiters
+│   │   ├── routes/              # Express Router routing paths
+│   │   ├── services/            # Gemini API integration service
+│   │   ├── validation/          # Request payload and Gemini response schemas (Zod)
+│   │   ├── utils/               # Supabase clients (RLS-context & Service-Role Admin)
+│   │   ├── app.ts               # App setups & middlewares
+│   │   └── server.ts            # Listener startup bootstrapper
+│   ├── tsconfig.json
+│   └── .env.example
+│
+├── supabase/
+│   └── migrations/
+│       ├── 01_schema.sql        # Database tables & indices migration
+│       └── 02_rls_policies.sql  # Row Level Security (RLS) policies migration
+│
+├── task.md                      # Development task checklist
+└── README.md                    # Setup and guide documentation
+```
+
+---
+
+## 3. Environment Variables Setup
+Create `.env` configuration files inside both the `client/` and `server/` directories.
+
+### Backend (`server/.env`)
+Create `server/.env` based on `server/.env.example`:
+```env
+PORT=5000
+SUPABASE_URL=https://your-supabase-project.supabase.co
+SUPABASE_ANON_KEY=your_supabase_anon_public_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_secret_key
+GEMINI_API_KEY=your_gemini_api_key
+CLIENT_URL=http://localhost:5173
+```
+
+### Frontend (`client/.env`)
+Create `client/.env` based on `client/.env.example`:
+```env
+VITE_SUPABASE_URL=https://your-supabase-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_public_key
+VITE_API_BASE_URL=http://localhost:5000
+```
+
+---
+
+## 4. Database Setup & Migrations
+1. Go to the **Supabase Dashboard** for your project.
+2. Navigate to the **SQL Editor** tab.
+3. Open [supabase/migrations/01_schema.sql](file:///c:/Users/Thodupunoori%20Arshini/Antigravity_project/supabase/migrations/01_schema.sql) and paste the schema script. Run the script to generate the database tables and performance indexes.
+4. Open [supabase/migrations/02_rls_policies.sql](file:///c:/Users/Thodupunoori%20Arshini/Antigravity_project/supabase/migrations/02_rls_policies.sql) and paste the security policies. Run the script to enable Row Level Security (RLS) and enforce owner-matching checks.
+
+---
+
+## 5. Local Execution Guide
+
+### Prerequisite
+Ensure that Node.js (version 24+) is installed.
+
+### Step 1: Run Backend Server
+In your terminal, navigate to the `server/` directory and execute:
+```bash
+# Install dependencies
+npm install
+
+# Run the development server (runs on port 5000)
+npm run dev
+```
+
+### Step 2: Run Frontend App
+In a new terminal tab, navigate to the `client/` directory and execute:
+```bash
+# Install dependencies
+npm install
+
+# Run the development server (runs on port 5173)
+npm run dev
+```
+Open `http://localhost:5173` in your browser.
+
+---
+
+## 6. Verification and Testing Flow
+1. **User Onboarding**: Register a new student account, complete onboarding, and verify that the record is generated in the `profiles` table.
+2. **Start Mock Interview**: Create a new mock interview session, verify that questions are dynamically generated by Gemini, and that they show up on the screen while expected answer points are kept hidden.
+3. **Real-time Loader updates**: When submitting answers, confirm that the loader badge updates dynamically synced with Supabase Realtime updates.
+4. **Complete Report**: Complete all questions in the mock test, verify that the final summary calculates overall scores (scaled to 100) and lists three revision topics.
+5. **AI Study Plan**: Trigger the study plan generation, verify that a customized 7-day preparation schedule appears in the study plan dashboard.
+6. **Security validation (RLS)**: Confirm that database operations reject actions targeting another student's sessions or plans with a `403 Forbidden` response.
+
+---
+
+## 7. Remaining Limitations
+- **Speech Integration**: The current interview flow utilizes structured text input. Future iterations can incorporate Web Speech APIs to simulate vocal conversational practice.
+- **Code Execution Sandboxing**: Technical questions requiring coding solutions are analyzed statically by Gemini; direct runtime code compilation is not supported in the initial version.
